@@ -33,6 +33,7 @@
                      th:data-id="${produto.id}"
                      th:data-nome="${produto.nome}"
                      th:data-preco="${produto.precoVenda}"
+                     th:data-preco-custo="${produto.precoCusto}"
                      th:data-stock="${produto.stockAtual}"
                      th:data-codigo="${produto.codigoBarras}"
                      onclick="addToCart(this)"
@@ -180,6 +181,7 @@
             const id = el.dataset.id;
             const nome = el.dataset.nome;
             const preco = parseFloat(el.dataset.preco);
+            const precoCusto = parseFloat(el.dataset.precoCusto || 0);
             const stock = parseInt(el.dataset.stock);
             
             const existing = cart.find(item => item.produtoId === id);
@@ -191,7 +193,8 @@
                     return;
                 }
             } else {
-                cart.push({ produtoId: id, nome, preco, quantidade: 1, stock });
+                const lucroUnitario = preco - precoCusto;
+                cart.push({ produtoId: id, nome, preco, precoCusto, lucroUnitario, quantidade: 1, stock });
             }
             renderCart();
             showToast(nome + ' adicionado ao carrinho', 'success');
@@ -210,19 +213,26 @@
                 btnCheckout.disabled = true;
                 btnCheckout.innerHTML = '<i class="fas fa-check"></i> Finalizar Venda';
                 itensJson.value = '';
+                const footerVazio = document.querySelector('.cart-footer');
+                const lucroVazio = footerVazio && footerVazio.querySelector('.lucro-total');
+                if (lucroVazio) lucroVazio.remove();
                 return;
             }
             
             let html = '';
             let total = 0;
+            let lucroTotal = 0;
             cart.forEach((item, index) => {
                 const subtotal = item.preco * item.quantidade;
+                const lucroItem = item.lucroUnitario * item.quantidade;
                 total += subtotal;
+                lucroTotal += lucroItem;
                 html += `
                     <div class="cart-item">
                         <div class="info">
                             <div class="name">${item.nome}</div>
-                            <div class="price">${formatMZN(item.preco)} x ${item.quantidade}</div>
+                            <div class="price">Custo ${formatMZN(item.precoCusto)} · Venda ${formatMZN(item.preco)} x ${item.quantidade}</div>
+                            <div class="lucro">Lucro bruto: ${formatMZN(lucroItem)}</div>
                         </div>
                         <div class="qty-control">
                             <button onclick="changeQty(${index}, -1)" ${item.quantidade <= 1 ? 'disabled' : ''} aria-label="Diminuir quantidade"><i class="fas fa-minus"></i></button>
@@ -237,6 +247,18 @@
             
             container.innerHTML = html;
             totalEl.textContent = formatMZN(getTotalFinal());
+            // Display total gross profit inside cart-footer
+            const footer = document.querySelector('.cart-footer');
+            if (footer) {
+                const existing = footer.querySelector('.lucro-total');
+                if (existing) existing.innerHTML = `<strong>Lucro bruto total:</strong> ${formatMZN(lucroTotal)}`;
+                else {
+                    const div = document.createElement('div');
+                    div.className = 'lucro-total';
+                    div.innerHTML = `<strong>Lucro bruto total:</strong> ${formatMZN(lucroTotal)}`;
+                    footer.insertBefore(div, footer.firstChild);
+                }
+            }
             itensJson.value = JSON.stringify(cart.map(item => ({ produtoId: item.produtoId, quantidade: item.quantidade })));
             
             const metodo = document.getElementById('metodoPagamento').value;

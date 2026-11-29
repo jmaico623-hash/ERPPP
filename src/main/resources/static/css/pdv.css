@@ -202,6 +202,12 @@ body.pdv-page textarea { font-family: inherit; }
     text-overflow: ellipsis;
 }
 .cart-item .info .price { font-size: var(--text-xs); color: var(--text-muted); margin-top: 2px; }
+.cart-item .info .lucro {
+    font-size: var(--text-xs);
+    color: var(--success);
+    font-weight: var(--font-semibold);
+    margin-top: 2px;
+}
 
 .cart-item .qty-control { display: flex; align-items: center; gap: 8px; }
 
@@ -236,6 +242,16 @@ body.pdv-page textarea { font-family: inherit; }
 .cart-item .remove:hover { opacity: 1; background: var(--danger-light); }
 
 .cart-footer { flex: 0 0 auto; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+
+.lucro-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+.lucro-total strong { color: var(--success); font-weight: var(--font-semibold); }
 
 .cart-total { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--text-xl); font-weight: var(--font-bold); margin-bottom: 10px; }
 .cart-total .label { color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--font-medium); }
