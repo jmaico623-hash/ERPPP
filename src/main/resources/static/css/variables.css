@@ -53,6 +53,11 @@
     --info-light: #dbeafe;
     --info-lighter: #eff6ff;
 
+    --violet: #7c3aed;
+    --violet-light: #a78bfa;
+    --violet-lighter: #c4b5fd;
+    --violet-bg: #ede9fe;
+
     /* ---- Aliases legados (mantidos para compatibilidade) ---- */
     --primary: var(--brand-600);
     --primary-dark: var(--brand-700);

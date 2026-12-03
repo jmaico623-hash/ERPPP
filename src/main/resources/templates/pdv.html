@@ -67,6 +67,42 @@
             </div>
 
             <div class="cart-footer">
+                <details class="profit-calc" id="profitCalc">
+                    <summary><i class="fas fa-calculator" aria-hidden="true"></i> Calculadora de lucro (live)</summary>
+                    <div class="profit-calc-body">
+                        <div class="profit-calc-grid">
+                            <label class="profit-field">
+                                <span>Produto</span>
+                                <input type="text" id="calcNome" placeholder="Nome (opcional)">
+                            </label>
+                            <label class="profit-field">
+                                <span>Preço de custo (MZN)</span>
+                                <input type="number" id="calcCusto" min="0" step="0.01" placeholder="0,00" oninput="calcLucroLive()">
+                            </label>
+                            <label class="profit-field">
+                                <span>Preço de venda (MZN)</span>
+                                <input type="number" id="calcVenda" min="0" step="0.01" placeholder="0,00" oninput="calcLucroLive()">
+                            </label>
+                            <label class="profit-field">
+                                <span>Quantidade</span>
+                                <input type="number" id="calcQtd" min="1" step="1" value="1" oninput="calcLucroLive()">
+                            </label>
+                        </div>
+                        <div class="profit-calc-result" aria-live="polite">
+                            <span>Lucro bruto do produto:</span>
+                            <strong id="calcLucroItem">0,00 MZN</strong>
+                        </div>
+                        <div class="profit-calc-actions">
+                            <button type="button" class="btn-calc-add" onclick="addCalcItem()"><i class="fas fa-plus"></i> Adicionar ao total</button>
+                            <button type="button" class="btn-calc-clear" onclick="clearCalcItems()">Limpar</button>
+                        </div>
+                        <div id="calcLista" class="profit-calc-list"></div>
+                        <div class="profit-calc-total">
+                            <span>Lucro bruto total (calculadora):</span>
+                            <strong id="calcLucroTotal">0,00 MZN</strong>
+                        </div>
+                    </div>
+                </details>
                 <div class="cart-total">
                     <span class="label">Total:</span>
                     <span class="amount" id="totalAmount">0,00 MZN</span>
@@ -173,6 +209,66 @@
 
         function onDescontoChange() {
             renderCart();
+        }
+
+        // --- Calculadora de lucro (manual, live) ---
+        let calcItems = [];
+
+        function calcLucroLive() {
+            const custo = parseMZN(document.getElementById('calcCusto').value);
+            const venda = parseMZN(document.getElementById('calcVenda').value);
+            const qtd = Math.max(1, parseInt(document.getElementById('calcQtd').value || '1', 10));
+            const lucro = (venda - custo) * qtd;
+            const el = document.getElementById('calcLucroItem');
+            el.textContent = formatMZN(lucro);
+            el.style.color = lucro >= 0 ? 'var(--success)' : 'var(--danger)';
+        }
+
+        function addCalcItem() {
+            const nome = (document.getElementById('calcNome').value || '').trim() || 'Produto';
+            const custo = parseMZN(document.getElementById('calcCusto').value);
+            const venda = parseMZN(document.getElementById('calcVenda').value);
+            const qtd = Math.max(1, parseInt(document.getElementById('calcQtd').value || '1', 10));
+            const lucro = (venda - custo) * qtd;
+            calcItems.push({ nome, custo, venda, qtd, lucro });
+            renderCalcItems();
+            document.getElementById('calcNome').value = '';
+            document.getElementById('calcCusto').value = '';
+            document.getElementById('calcVenda').value = '';
+            document.getElementById('calcQtd').value = '1';
+            calcLucroLive();
+        }
+
+        function removeCalcItem(idx) {
+            calcItems.splice(idx, 1);
+            renderCalcItems();
+        }
+
+        function clearCalcItems() {
+            calcItems = [];
+            renderCalcItems();
+        }
+
+        function renderCalcItems() {
+            const list = document.getElementById('calcLista');
+            const totalEl = document.getElementById('calcLucroTotal');
+            const total = calcItems.reduce((acc, it) => acc + it.lucro, 0);
+            totalEl.textContent = formatMZN(total);
+            totalEl.style.color = total >= 0 ? 'var(--success)' : 'var(--danger)';
+            if (calcItems.length === 0) {
+                list.innerHTML = '<div class="profit-calc-empty">Nenhum item adicionado.</div>';
+                return;
+            }
+            list.innerHTML = calcItems.map((it, idx) => `
+                <div class="profit-calc-row">
+                    <div class="profit-calc-row-main">
+                        <strong>${it.nome}</strong>
+                        <span>${it.qtd} x (venda ${formatMZN(it.venda)} - custo ${formatMZN(it.custo)})</span>
+                    </div>
+                    <div class="profit-calc-row-val" style="color:${it.lucro >= 0 ? 'var(--success)' : 'var(--danger)'}">${formatMZN(it.lucro)}</div>
+                    <button type="button" class="profit-calc-row-rm" onclick="removeCalcItem(${idx})" aria-label="Remover"><i class="fas fa-times"></i></button>
+                </div>
+            `).join('');
         }
         
         function addToCart(el) {
@@ -481,6 +577,8 @@
                 resetTrocoDisplay();
             }
             updateCheckoutButton();
+            if (typeof renderCalcItems === 'function') renderCalcItems();
+            if (typeof calcLucroLive === 'function') calcLucroLive();
         });
     </script>
 </body>
