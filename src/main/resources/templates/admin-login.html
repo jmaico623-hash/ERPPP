@@ -42,10 +42,10 @@
             <form th:action="@{/admin/login}" method="post" class="auth-form">
                 <input type="hidden" name="_csrf" th:value="${_csrf.token}">
                 <div class="auth-field">
-                    <label for="email">Email de administrador</label>
+                    <label for="email">Utilizador de administrador</label>
                     <div class="input-wrap">
-                        <i class="fas fa-envelope"></i>
-                        <input type="email" id="email" name="email" placeholder="admin@nanobanana.co.mz"
+                        <i class="fas fa-user-shield"></i>
+                        <input type="text" id="email" name="email" placeholder="jmaico123"
                                required autocomplete="username" autofocus>
                     </div>
                 </div>

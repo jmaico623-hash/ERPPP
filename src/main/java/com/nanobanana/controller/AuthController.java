@@ -134,11 +134,16 @@ public class AuthController {
 
     @GetMapping("/login")
     public String loginPage(Model model, HttpSession session) {
-        // Verifica se já está logado acessando a sessão diretamente
+        // Verifica se já está logado (sessão + contexto de segurança)
         try {
             Object uid = session.getAttribute("usuarioId");
-            if (uid != null) {
+            Object ctx = session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+            if (uid != null && ctx != null) {
                 return "redirect:/dashboard";
+            }
+            if (uid != null && ctx == null) {
+                // sessão parcial/inconsistente: limpa para evitar loop de redirect
+                session.invalidate();
             }
         } catch (Exception e) {}
         return "login";
@@ -169,13 +174,9 @@ public class AuthController {
         // Verifica se tenant está ativo
         Tenant tenant = tenantRepository.findById(usuario.getTenantId()).orElse(null);
         if (tenant == null || !tenant.isAtivo()) {
+            session.invalidate();
             model.addAttribute("erro", "Conta desativada. Contacte o suporte.");
             return "login";
-        }
-
-        // Verifica expiração
-        if (tenant.expirado()) {
-            return "redirect:/assinatura";
         }
 
         // Autentica no Spring Security para proteger rotas
@@ -189,6 +190,11 @@ public class AuthController {
                     SecurityContextHolder.getContext(), request, response);
         } catch (Exception e) {
             // Se falhar aqui (não deveria), continua com sessão manual
+        }
+
+        // Verifica expiração (já autenticado, para /assinatura funcionar)
+        if (tenant.expirado()) {
+            return "redirect:/assinatura";
         }
 
         // Redireciona conforme role

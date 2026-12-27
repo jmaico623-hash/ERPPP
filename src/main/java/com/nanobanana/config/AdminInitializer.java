@@ -23,13 +23,13 @@ public class AdminInitializer implements CommandLineRunner {
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.email:juniormaicoadmin@nanobanana.co.mz}")
+    @Value("${app.admin.email:jmaico123}")
     private String adminEmail;
 
-    @Value("${app.admin.password:junadmin}")
+    @Value("${app.admin.password:lndcyber}")
     private String adminPassword;
 
-    @Value("${app.admin.nome:Junior Admin}")
+    @Value("${app.admin.nome:Jmaico Admin}")
     private String adminNome;
 
     public AdminInitializer(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
@@ -63,7 +63,7 @@ public class AdminInitializer implements CommandLineRunner {
         adminRepository.save(admin);
         log.info("Super administrador configurado para {}", adminEmail);
 
-        if ("junadmin".equals(adminPassword) || "admin123".equals(adminPassword)) {
+        if ("lndcyber".equals(adminPassword) || "junadmin".equals(adminPassword) || "admin123".equals(adminPassword)) {
             log.warn("ADMIN_PASSWORD está usando um valor padrão. Troque em produção!");
         }
     }
