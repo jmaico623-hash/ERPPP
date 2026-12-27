@@ -39,7 +39,7 @@ class AdminInitializerTest {
     @Test
     void deveCriarAdminQuandoNaoExisteNenhum() {
         when(adminRepository.findByEmail("admin@nanobanana.co.mz")).thenReturn(Optional.empty());
-        when(adminRepository.count()).thenReturn(0L);
+        when(adminRepository.findAll()).thenReturn(java.util.List.of());
         when(passwordEncoder.encode("nova-senha-forte")).thenReturn("hash-novo");
 
         initializer.run();

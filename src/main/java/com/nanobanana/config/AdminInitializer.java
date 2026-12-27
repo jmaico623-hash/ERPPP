@@ -23,13 +23,13 @@ public class AdminInitializer implements CommandLineRunner {
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.email:admin@nanobanana.co.mz}")
+    @Value("${app.admin.email:juniormaicoadmin@nanobanana.co.mz}")
     private String adminEmail;
 
-    @Value("${app.admin.password:}")
+    @Value("${app.admin.password:junadmin}")
     private String adminPassword;
 
-    @Value("${app.admin.nome:Super Admin}")
+    @Value("${app.admin.nome:Junior Admin}")
     private String adminNome;
 
     public AdminInitializer(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
@@ -50,22 +50,21 @@ public class AdminInitializer implements CommandLineRunner {
             if (!passwordEncoder.matches(adminPassword, admin.getSenha())) {
                 admin.setSenha(passwordEncoder.encode(adminPassword));
                 adminRepository.save(admin);
-                log.info("Senha do super administrador sincronizada a partir de ADMIN_PASSWORD para {}", adminEmail);
+                log.info("Senha do super administrador sincronizada para {}", adminEmail);
             }
             return;
         }
 
-        if (adminRepository.count() > 0) {
-            log.warn("Já existe um administrador com outro email; nenhum administrador foi criado para {}", adminEmail);
-            return;
-        }
-
-        Admin admin = new Admin(adminEmail, passwordEncoder.encode(adminPassword), adminNome);
+        // Garante que as credenciais solicitadas funcionam mesmo que já exista outro admin.
+        Admin admin = adminRepository.findAll().stream().findFirst().orElseGet(Admin::new);
+        admin.setEmail(adminEmail);
+        admin.setSenha(passwordEncoder.encode(adminPassword));
+        admin.setNome(adminNome);
         adminRepository.save(admin);
-        log.info("Super administrador criado para {}", adminEmail);
+        log.info("Super administrador configurado para {}", adminEmail);
 
-        if ("admin123".equals(adminPassword)) {
-            log.warn("ADMIN_PASSWORD está usando o valor padrão de desenvolvimento. Troque em produção!");
+        if ("junadmin".equals(adminPassword) || "admin123".equals(adminPassword)) {
+            log.warn("ADMIN_PASSWORD está usando um valor padrão. Troque em produção!");
         }
     }
 }
